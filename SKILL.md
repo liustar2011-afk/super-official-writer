@@ -447,6 +447,7 @@ description: 体制内公文与材料写作技能：五步实战法流程骨架 
 ### 七·二、蒸馏知识库使用规则
 
 - **排序检索（优先）**：`python scripts/search_corpus.py "关键词1 关键词2" --top 8` —— 对 corpus 全部条目做 TF-IDF 排序，直接给出「层文件:行号 / 标题 / 命中词 / 上下文片段」，长尾问题比逐层 grep 更容易命中；`--layer hegao` 可按层收窄，`--json` 供程序调用。检索到条目后仍按下面的两级检索取全文。
+- **中电联与能源电力参考材料库（电力行业公文自动调用）**：起草涉及电力行业、能源转型、新型电力系统、全国统一电力市场、电价/绿电、标准化或中电联业务的**通知公告、征求意见函、领导讲话/致辞、答记者问、年度工作报告、规划方案、会议通稿**时，自动联动检索能源电力双层库：①默认 `search_corpus.py` 已自动覆盖 `references/corpus/cec-reference.md`（中电联）与 `references/corpus/energy-reference.md`（国家能源局/国家发改委/中国南方电网/国家电网专题），也可用 `--layer cec` 或 `--layer energy` 定向检索；②运行 `python scripts/search_corpus.py "关键词" --power --top 6`（可加 `--site cec|nea|ndrc|csg|sgcc` 与 `--category notice|speech|report|meeting`，或单独用 `--cec` / `--energy`）直取 `references/sources/cec/` 与 `references/sources/energy/` 真实公文范本全文；如需补充最新官网文件，运行 `python scripts/fetch_cec.py` 或 `python scripts/fetch_energy.py` 增量采集并自动重建索引与蒸馏层。
 - **两级检索**：先查 `references/corpus/INDEX.md` 按知识分类定位条目与层文件（层清单见 `references/corpus-lingyun.md` 分层索引）→ 再 grep 对应层文件取条目全文。
 - **Step2 磨刀子**：确定文体后，先查 `corpus/INDEX.md` 对应分类（如写讲话稿→查"讲话稿"类跨层合计 86 条、写总结→查"总结与报告"类跨层合计 16 条），再 grep 对应层文件取条目全文，获取实战方法再动笔；**选文种搭结构时查书籍蒸馏·文种规范层**（book-wenzhong.md，书 1+书 2 的法定文种/事务文种定义与写法）。
 - **Step4 敲键子**：起草卡壳时按场景检索——标题不出彩查"标题技巧"（跨层合计 100 条）、开头难查"讲话稿"、需要润色查"金句素材"（跨层合计 70 条）。
@@ -477,6 +478,7 @@ Step 1: 接收需求
 
 Step 2: 磨刀子（素材准备）
 ├─ 如用户提供了素材/背景 → 直接消化
+├─ 如涉及电力行业/中电联公文 → 自动调用 scripts/search_corpus.py --power（覆盖中电联/国家能源局/发改委/南网原文库）与蒸馏层检索真实通知/讲话/报告范本与最新行业口径
 └─ 如仅有需求描述 → 提示用户补充关键信息（做了什么/数据/遇到的问题）
 
 Step 3: 定盘子 + 搭架子
@@ -492,7 +494,7 @@ Step 4: 敲键子（正式起草）
 │  ├─ L4 段落层：六大逻辑 + 成分构建
 │  ├─ L5 宏观层：标题分形 + 标准流程框架
 │  └─ L6 高观点层：地空对接 + 概念封装 + 产品化
-├─ 检索 corpus 分层知识库匹配实战方法（先跑 scripts/search_corpus.py 排序检索，再查 corpus/INDEX.md 定位全文，见七·二节检索规则）
+├─ 检索 corpus 分层知识库匹配实战方法（先跑 scripts/search_corpus.py 排序检索，再查 corpus/INDEX.md 定位全文，见七·二节检索规则；电力行业/中电联公文同步调用 --power 原文库对齐体例与口径）
 ├─ 应用风格引擎（预设风格 or 参数调节）
 └─ 保护 Protected Spans 不被篡改
 

@@ -66,7 +66,25 @@ def main():
     # 8. 无含义长串不产生噪声命中（二元组回退仅对中文生效）
     assert sc.search("zzzz_not_a_term", entries, top=3) == [], "无命中查询产生了噪声结果"
 
-    print(f"PASS 检索自测：{len(entries)} 条 / 8 项断言 / 4 次查询 {elapsed:.2f}s")
+    # 9. 中电联与多源能源电力参考材料库（蒸馏层 + 原文库）联动检索
+    cec_layer = sc.load_entries("cec")
+    assert cec_layer, "未加载到 cec-reference.md 蒸馏层"
+    energy_layer = sc.load_entries("energy")
+    assert energy_layer, "未加载到 energy-reference.md 蒸馏层"
+    cec_docs = sc.load_cec_entries()
+    assert len(cec_docs) >= 20, f"中电联原文库篇数异常：{len(cec_docs)}"
+    energy_docs = sc.load_energy_entries()
+    assert len(energy_docs) >= 50, f"能源电力多源原文库篇数异常：{len(energy_docs)}"
+    power_docs = sc.load_power_entries()
+    assert len(power_docs) == len(cec_docs) + len(energy_docs), "--power 合并篇数不一致"
+    cec_hits = sc.search("新型电力系统 电力市场 致辞", cec_docs, top=5)
+    assert cec_hits and cec_hits[0]["file"].startswith("references/sources/cec/"), "中电联原文库检索失败"
+    power_hits = sc.search("容量电价 绿电直连 新型电力系统", power_docs, top=5)
+    assert power_hits and any(h["site"] in ("nea", "ndrc", "csg") for h in power_hits), "--power 跨源检索失败"
+    cec_notices = sc.load_cec_entries("notice")
+    assert cec_notices and all(d["category"] == "notice" for d in cec_notices), "--category 过滤失效"
+
+    print(f"PASS 检索自测：{len(entries)} 条语料 + {len(power_docs)} 篇能源电力原文 / 9 项断言 / 4 次查询 {elapsed:.2f}s")
 
 
 if __name__ == "__main__":
